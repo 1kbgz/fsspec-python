@@ -29,7 +29,12 @@ def _options(cls):
             except ValidationError as exc:
                 # Pydantic's hide_input_in_errors only applies to str(exc).
                 errors = [
-                    InitErrorDetails(type=error["type"], loc=error["loc"], ctx=error.get("ctx", {}), input="<redacted>")
+                    InitErrorDetails(
+                        type=error["type"],
+                        loc=error["loc"][:1] + ("[key]",) if error["loc"][-1:] == ("[key]",) else error["loc"],
+                        ctx=error.get("ctx", {}),
+                        input="<redacted>",
+                    )
                     for error in exc.errors(include_input=False)
                 ]
                 raise ValidationError.from_exception_data(exc.title, errors, hide_input=True) from None
