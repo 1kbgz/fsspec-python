@@ -43,44 +43,4 @@ class TestFs:
         assert fs.fs is fs2
         assert fs._cached is True
         assert fs.listdir(".") == fs2.listdir(".")
-        expected = {
-            "__doc__",
-            "__init__",
-            "__module__",
-            "_cache",
-            "_isfilestore",
-            "_latest",
-            "_open",
-            "_parent",
-            "_pid",
-            "_strip_protocol",
-            "chmod",
-            "cp_file",
-            "created",
-            "fsid",
-            "get_file",
-            "info",
-            "isdir",
-            "isfile",
-            "islink",
-            "lexists",
-            "link",
-            "local_file",
-            "ls",
-            "makedirs",
-            "mkdir",
-            "modified",
-            "mv",
-            "protocol",
-            "put_file",
-            "rm",
-            "rm_file",
-            "rmdir",
-            "root_marker",
-            "symlink",
-            "touch",
-            "unstrip_protocol",
-        }
-        if hasattr(type(fs2), "_instantiation_lock"):
-            expected.add("_instantiation_lock")
-        assert set(fs.__dict__.keys()) == expected
+        assert fs.__dict__ == vars(type(fs2))

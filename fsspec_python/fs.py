@@ -6,6 +6,8 @@ from typing import ClassVar
 from fsspec import filesystem, register_implementation
 from fsspec.implementations.chained import ChainedFileSystem
 
+from ._storage_options import PythonFileSystemOptions
+
 __all__ = ("PythonFileSystem",)
 
 
@@ -13,6 +15,7 @@ class PythonFileSystem(ChainedFileSystem):
     """Python import filesystem"""
 
     protocol: ClassVar[str] = "python"
+    storage_options_type = PythonFileSystemOptions
     root: str = "/"
 
     def __init__(self, target_protocol=None, target_options=None, fs=None, install: bool = True, **kwargs):
@@ -29,6 +32,7 @@ class PythonFileSystem(ChainedFileSystem):
         if not (fs is None) ^ (target_protocol is None):
             raise ValueError("Both filesystems (fs) and target_protocol may not be both given.")
 
+        self.storage_options_type(target_protocol=target_protocol, target_options=target_options, fs=fs, install=install)
         target_options = target_options or {}
         self.fs = fs if fs is not None else filesystem(target_protocol, **target_options)
         self.target_protocol = (
@@ -62,6 +66,7 @@ class PythonFileSystem(ChainedFileSystem):
             "exit",
             "fs",
             "protocol",
+            "storage_options_type",
             "root",
         }:
             return object.__getattribute__(self, item)
